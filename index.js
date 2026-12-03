@@ -48,6 +48,16 @@ function rentalConfirmationUrl(value, host) {
   return null;
 }
 
+// The host fence already compares Origin with Host (when Origin is present). Repeat it here so a
+// custom host adapter that skips the fence cannot turn a cross-site mutation into an instance action.
+function sameOrigin(request) {
+  try {
+    return new URL(request.headers.origin).host === request.headers.host;
+  } catch {
+    return false;
+  }
+}
+
 function destination(rawPath, method) {
   if (!rawPath?.startsWith(route + '/') || /[?#]/.test(rawPath)) return null;
   const path = rawPath.slice(route.length);
@@ -125,10 +135,11 @@ function frontName(rawRest) {
 // 非法配置一律 fail-open 到全量并打日志——裁剪是运营偏好，不该让部署起不来。
 export const FRONT_FEATURE_KEYS = Object.freeze(['profile', 'ideaLab', 'scout', 'goals', 'mentor']);
 export const FRONT_MODULE_KEYS = Object.freeze(['product', 'validate', 'market', 'finance', 'team', 'hire', 'office', 'build', 'pitch', 'log']);
-const EMPTY_FRONT_CONFIG = Object.freeze({disabledFeatures: [], disabledModules: [], lockedFeatures: [], lockedModules: []});
+// A fresh object per call: the arrays are shared state otherwise (Object.freeze is shallow).
+const emptyFrontConfig = () => ({disabledFeatures: [], disabledModules: [], lockedFeatures: [], lockedModules: []});
 
 export function resolveFrontConfig(env) {
-  const empty = () => ({disabledFeatures: [], disabledModules: [], lockedFeatures: [], lockedModules: []});
+  const empty = emptyFrontConfig;
   let source = null;
   if (typeof env.STILL_IN_BUSINESS_CONFIG === 'string' && env.STILL_IN_BUSINESS_CONFIG.trim() !== '') {
     source = env.STILL_IN_BUSINESS_CONFIG;
@@ -136,10 +147,10 @@ export function resolveFrontConfig(env) {
     try {
       source = readFileSync(env.STILL_IN_BUSINESS_CONFIG_FILE, 'utf8');
     } catch {
-      return {config: {...EMPTY_FRONT_CONFIG}, error: 'CONFIG_FILE_UNREADABLE'};
+      return {config: empty(), error: 'CONFIG_FILE_UNREADABLE'};
     }
   }
-  if (source === null) return {config: {...EMPTY_FRONT_CONFIG}};
+  if (source === null) return {config: empty()};
   let parsed;
   try {
     parsed = JSON.parse(source);
@@ -207,18 +218,24 @@ export function apply(ctx) {
   if (frontConfig.error) {
     console.warn('[still-in-business] ' + frontConfig.error + ': feature configuration ignored, everything stays on.');
   }
-  const featuresAsset = (async () => {
+  // Lazy on first request: a missing asset becomes a 503 on this route instead of an unhandled
+  // rejection at plugin load.
+  let featuresCache = null;
+  async function featuresAsset() {
+    if (featuresCache) return featuresCache;
     const bootstrap = await frontAsset('fw-features.js');
+    if (!bootstrap) return null;
     const body = Buffer.concat([
       Buffer.from('window.__FW_CONFIG__=' + JSON.stringify(frontConfig.config) + ';\n'),
       bootstrap.body,
     ]);
-    return {
+    featuresCache = {
       body,
       etag: '"' + createHash('sha256').update(body).digest('hex').slice(0, 32) + '"',
       type: frontTypes['.js'],
     };
-  })();
+    return featuresCache;
+  }
 
   // 面板地址要给浏览器用：本机回环按 http，其余尊重反代声明的 x-forwarded-proto，默认 https。
   function requestBase(request) {
@@ -229,35 +246,40 @@ export function apply(ctx) {
     } catch {
       local = true;
     }
-    const proto = request.headers['x-forwarded-proto']?.split(',')[0].trim() || (local ? 'http' : 'https');
+    const declared = request.headers['x-forwarded-proto']?.split(',')[0].trim();
+    const proto = declared === 'http' || declared === 'https' ? declared : (local ? 'http' : 'https');
     return proto + '://' + host;
   }
 
   async function frontHandler(request, response) {
-    const rejection = ctx.connection.requestRejection(request);
-    if (rejection) return reply(response, rejection, 'DSH_ADMISSION', '请通过当前 DSH 登录入口进入商业模拟。');
-    if (request.method !== 'GET' && request.method !== 'HEAD') return reply(response, 405, 'METHOD', '此接口未提供这种操作。');
-    if (!request.url.startsWith(frontRoute) ||
-        (request.url.length !== frontRoute.length && request.url[frontRoute.length] !== '/')) {
-      return reply(response, 404, 'NOT_FOUND', '找不到这个资源。');
+    try {
+      const rejection = ctx.connection.requestRejection(request);
+      if (rejection) return reply(response, rejection, 'DSH_ADMISSION', '请通过当前 DSH 登录入口进入商业模拟。');
+      if (request.method !== 'GET' && request.method !== 'HEAD') return reply(response, 405, 'METHOD', '此接口未提供这种操作。');
+      if (!request.url.startsWith(frontRoute) ||
+          (request.url.length !== frontRoute.length && request.url[frontRoute.length] !== '/')) {
+        return reply(response, 404, 'NOT_FOUND', '找不到这个资源。');
+      }
+      const name = frontName(request.url.slice(frontRoute.length));
+      // 特性开关文件是动态生成的：部署配置 + 静态引导脚本，配置变更即生效（静态部分仍是白名单资源）。
+      const asset = name === 'fw-features.js'
+        ? await featuresAsset()
+        : await frontAsset(name);
+      if (!asset) return reply(response, 404, 'NOT_FOUND', '找不到这个资源。');
+      if (request.headers['if-none-match'] === asset.etag) {
+        response.writeHead(304, {ETag: asset.etag});
+        return response.end();
+      }
+      response.writeHead(200, {
+        'Content-Type': asset.type,
+        'Content-Length': asset.body.length,
+        ETag: asset.etag,
+        'Cache-Control': 'no-cache',
+      });
+      return response.end(request.method === 'HEAD' ? undefined : asset.body);
+    } catch {
+      if (!response.headersSent) reply(response, 503, 'FRONT_UNAVAILABLE', '随包前端暂时无法读取，请重启宿主后重试。');
     }
-    const name = frontName(request.url.slice(frontRoute.length));
-    // 特性开关文件是动态生成的：部署配置 + 静态引导脚本，配置变更即生效（静态部分仍是白名单资源）。
-    const asset = name === 'fw-features.js'
-      ? await featuresAsset
-      : await frontAsset(name);
-    if (!asset) return reply(response, 404, 'NOT_FOUND', '找不到这个资源。');
-    if (request.headers['if-none-match'] === asset.etag) {
-      response.writeHead(304, {ETag: asset.etag});
-      return response.end();
-    }
-    response.writeHead(200, {
-      'Content-Type': asset.type,
-      'Content-Length': asset.body.length,
-      ETag: asset.etag,
-      'Cache-Control': 'no-cache',
-    });
-    return response.end(request.method === 'HEAD' ? undefined : asset.body);
   }
 
   async function handler(request, response) {
@@ -268,9 +290,9 @@ export function apply(ctx) {
     const endpoint = destination(request.url, request.method);
     if (!endpoint) return reply(response, 404, 'NOT_FOUND', '找不到这个接口。');
     if (request.method !== endpoint.method) return reply(response, 405, 'METHOD', '此接口未提供这种操作。');
-    // 单机模式（未配置服务端）下，面板与租约配置端点照常应答（不依赖上游）；其余端点如实 503。
+    // 单机模式（未配置运行时）下，面板与配置端点照常应答（不依赖上游）；其余端点如实 503。
     if (!available && !['panelConfig', 'config', 'customerConfig'].includes(endpoint.local)) {
-      return reply(response, 503, 'SIB_UNCONFIGURED', '当前 DSH 实例尚未连接商业模拟服务端。');
+      return reply(response, 503, 'SIB_UNCONFIGURED', '当前 DSH 实例尚未连接远程运行时。');
     }
 
     // Derive authentication from this Host instance. No browser identity, credential or cookie is forwarded.
@@ -278,8 +300,9 @@ export function apply(ctx) {
     try {
       let body;
       if (endpoint.method === 'POST') {
-        // Native admission checks incoming Origin when present. For mutations it must be present.
-        if (!request.headers.origin) return reply(response, 403, 'ORIGIN', '请从商业模拟面板提交操作。');
+        // 宿主准入已做同源围栏；这里再要一次「Origin 存在且与 Host 同源」，
+        // 避免宿主换成不带围栏的适配器时，跨站提交被当成实例动作转发出去。
+        if (!sameOrigin(request)) return reply(response, 403, 'ORIGIN', '请从商业模拟面板提交操作。');
         const contentType = request.headers['content-type']?.split(';')[0].trim().toLowerCase();
         if (contentType !== 'application/json') return reply(response, 415, 'TYPE', '请使用 JSON 提交。');
         body = await readBody(request);
@@ -294,14 +317,13 @@ export function apply(ctx) {
         const base = root ? new URL(confirmationUrl).pathname.replace(/\/rental$/, '') : '';
         const config = endpoint.local === 'config' ? {confirmationUrl} : {
           confirmationUrl: root ? root + base + '/customer' : null,
-          courseUrl: root ? root + base + '/classroom' : null,
         };
         response.writeHead(200, responseHeaders);
         return response.end(JSON.stringify({ok: true, ...config}));
       }
       if (endpoint.local === 'panelConfig') {
         // 面板地址双模：显式配置的 SIB_PANEL_ORIGIN 非法时 fail-closed（不悄悄回落）；
-        // 配置了可用服务端就进服务端权威模式（/fw?server=1，经济与身份在服务端）；
+        // 配置了可用运行时就走远程运行时模式（/fw?server=1，经济与身份在运行时）；
         // 什么都没配就是单机模式——用插件自带前端（/fw/fw.html），本地引擎加浏览器存档。
         if (panelConfigured && !panelOrigin) {
           return reply(response, 503, 'PANEL_UNCONFIGURED', '商业模拟面板地址配置无效。');

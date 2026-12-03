@@ -4,13 +4,23 @@ window.__ModuleLoader__.load({
     const {createElement: h, useEffect, useState} = require('react');
 
     // 托管壳（fw 是唯一玩家前端）：本面板不再自绘经营界面，只负责把
-    // 游戏服务端的 /fw?server=1 装进受限 iframe。经济、身份与动作权威
-    // 全在服务端；插件侧继续经 /api/still-in-business/* 代理动作、观测与幕僚产物。
+    // 远程运行时的 /fw?server=1 装进受限 iframe。经济、身份与动作权威
+    // 全在运行时；插件侧继续经 /api/still-in-business/* 代理动作、观测与幕僚产物。
     const frameStyle = {border: '0', width: '100%', height: '100%', display: 'block', background: '#f4f3ee'};
     const noticeStyle = {
       height: '100%', display: 'grid', placeItems: 'center', padding: '24px',
       font: "14px/1.7 'PingFang SC','Microsoft YaHei',system-ui,sans-serif", color: '#52685c',
     };
+
+    // 只接受 http(s)：面板配置异常时宁可显示降级文案，也不把要命的值塞进 iframe src。
+    function safePanelUrl(value) {
+      try {
+        const url = new URL(value, document.baseURI);
+        return url.protocol === 'http:' || url.protocol === 'https:' ? url.href : null;
+      } catch {
+        return null;
+      }
+    }
 
     function Panel() {
       const [panelUrl, setPanelUrl] = useState(null);
@@ -21,7 +31,8 @@ window.__ModuleLoader__.load({
           .then(response => response.json())
           .then(data => {
             if (!alive) return;
-            if (data.ok && data.panelUrl) setPanelUrl(data.panelUrl);
+            const url = data.ok ? safePanelUrl(data.panelUrl) : null;
+            if (url) setPanelUrl(url);
             else setMessage(data.message || '商业模拟面板暂未配置。');
           })
           .catch(() => { if (alive) setMessage('暂时无法连接商业模拟，请稍后重试。'); });
