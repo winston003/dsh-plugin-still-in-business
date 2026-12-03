@@ -8,10 +8,10 @@
 │  DSH 宿主                                     │
 │   ├─ client.js：侧栏入口 + main 区受限 iframe             │
 │   │    ├─ 单机：/fw/fw.html（随包前端 + 本地引擎）         │
-│   │    └─ 服务端：<SIB_PANEL_ORIGIN>/fw?server=1          │
+│   │    └─ 远程运行时：<SIB_PANEL_ORIGIN>/fw?server=1      │
 │   └─ index.js：/api/still-in-business/*                   │
 │        ├─ 静态白名单 → browser/（随包前端）                │
-│        ├─ 代理 → SIB_SERVICE_URL /api/sim/*（Bearer 实例凭据）│
+│        ├─ 代理 → SIB_SERVICE_URL（访问凭据）                │
 │        └─ 幕僚桥 adviser.js → native-runner.js            │
 └─────────────────────────────────────────────────────────┘
 ```
@@ -40,7 +40,7 @@
 | provider | 经济裁决 | 数据来源 |
 | :--- | :--- | :--- |
 | Local（默认） | 浏览器内本地引擎 | localStorage |
-| Server（可选） | 游戏服务端唯一权威 | `SIB_SERVICE_URL /api/sim/*`（Bearer 实例凭据） |
+| Remote（可选） | 运行时唯一权威 | `SIB_SERVICE_URL`（访问凭据） |
 
 切换只改变"谁裁决"，不改变"谁渲染"——所以窗口模块在两种模式下通用。
 
@@ -55,9 +55,9 @@
 
 ## 安全边界
 
-- 浏览器不可信：身份/凭据/Cookie 不从浏览器接收，实例凭据只在插件服务端拼接；
+- 浏览器不可信：身份/凭据/Cookie 不从浏览器接收，访问凭据只在宿主侧拼接；
 - 变更动作仅 POST + JSON + 同源 Origin，body 限额，上游超时；
-- 静态资产精确白名单；代理端点在未配置服务端时如实 503；
+- 静态资产精确白名单；代理端点在未配置运行时如实 503；
 - 全部安全声明有测试断言（`test/host.test.js`）。
 
 ## 演进原则
