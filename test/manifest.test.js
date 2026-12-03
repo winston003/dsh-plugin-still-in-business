@@ -43,7 +43,10 @@ test('files 清单与 engines 声明真实且与代码一致', () => {
   }
   assert.ok(pkg.files.includes('browser'), 'files 必须包含随包前端目录 browser/');
   assert.equal(pkg.engines?.node, '>=24', '必须声明 Node >= 24');
-  assert.match(pkg.engines?.dsh ?? '', /^\d+\.\d+\.\d+-rc\.\d+$/, '必须声明钉住的 DSH 引擎版本');
+  // engines.dsh 由宿主 plugin-compatibility 用 semver.satisfies(含 prerelease) 单独裁决：精确钉死会让
+  // 其它一切版本（含 0.2.2-rc.x 与 0.2.1 正式版）在安装/启动时被 IncompatiblePlugin 拒装。
+  // 下限 = 真机验证过的最低世代；上限排除 0.3.0（下一主世代需重新验证后再放宽）。
+  assert.match(pkg.engines?.dsh ?? '', /^>=0\.2\.1-rc\.\d+ <0\.3\.0$/, 'engines.dsh 必须是 semver 范围（>=已验证版本 <0.3.0），不得精确钉死');
 });
 
 test('files 清单覆盖入口代码的本地 import（npm pack 不得缺文件）', () => {

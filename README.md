@@ -5,7 +5,7 @@
 [![CI](https://github.com/winston003/dsh-plugin-still-in-business/actions/workflows/ci.yml/badge.svg)](https://github.com/winston003/dsh-plugin-still-in-business/actions/workflows/ci.yml)
 [![License: MIT (bridge) / AGPL-3.0 (game)](https://img.shields.io/badge/License-MIT%20%2B%20AGPL--3.0-blue.svg)](#-许可与商标)
 ![Node](https://img.shields.io/badge/node-%E2%89%A524-brightgreen)
-![DSH](https://img.shields.io/badge/DSH-0.2.1--rc.5-blue)
+![DSH](https://img.shields.io/badge/DSH-%E2%89%A50.2.1--rc.5%20%3C0.3.0-blue)
 
 **活过第一年（Still in Business）** 的 DSH 插件：**装上即玩的单机经营模拟**——游戏前端与本地引擎随包分发，进度存浏览器，不需要任何后端、账号与配置。部署方可选配远程运行时（`SIB_*` 配置或打包时烘入 `deployment.json`），把动作代理到服务端账本。
 
