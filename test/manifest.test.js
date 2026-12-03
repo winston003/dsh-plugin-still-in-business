@@ -40,6 +40,19 @@ test('files 清单与 engines 声明真实且与代码一致', () => {
   assert.match(pkg.engines?.dsh ?? '', /^\d+\.\d+\.\d+-rc\.\d+$/, '必须声明钉住的 DSH 引擎版本');
 });
 
+test('files 清单覆盖入口代码的本地 import（npm pack 不得缺文件）', () => {
+  const imports = [...read('index.js').matchAll(/from '(\.[^']+)'/g)].map((match) => match[1]);
+  assert.ok(imports.length >= 1, '应能从 index.js 找到本地导入');
+  for (const spec of imports) {
+    const target = fileURLToPath(new URL(spec, new URL('./index.js', root)));
+    assert.ok(existsSync(target), `index.js 导入的本地模块不存在：${spec}`);
+    assert.ok(
+      pkg.files.some((entry) => target.startsWith(fileURLToPath(new URL(entry, root)))),
+      `files 清单未覆盖本地导入：${spec}（npm pack 会缺文件，装上即崩）`,
+    );
+  }
+});
+
 test('随包前端：入口页引用相对路径，资产齐全，且与 index.js 白名单一致', async () => {
   const page = read('browser/fw.html');
   const refs = [...page.matchAll(/(?:src|href)="([^"]+)"/g)].map((match) => match[1]);

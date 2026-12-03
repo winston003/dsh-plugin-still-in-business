@@ -96,7 +96,7 @@ export function apply(ctx) {
   async function frontHandler(request, response) {
     try {
       const rejection = ctx.connection.requestRejection(request);
-      if (rejection) return reply(response, rejection, 'DSH_ADMISSION', '请通过当前 DSH 登录入口进入商业模拟。');
+      if (rejection) return reply(response, rejection, 'DSH_ADMISSION', '请通过当前 DSH 登录入口进入《活过第一年》。');
       if (request.method !== 'GET' && request.method !== 'HEAD') return reply(response, 405, 'METHOD', '此接口未提供这种操作。');
       if (!request.url.startsWith(frontRoute) ||
           (request.url.length !== frontRoute.length && request.url[frontRoute.length] !== '/')) {
@@ -127,7 +127,7 @@ export function apply(ctx) {
   // 面板配置：单机版只有一个答案——随包前端 + 本地引擎。规模极小、无外部依赖、永不失败开放。
   async function panelHandler(request, response) {
     const rejection = ctx.connection.requestRejection(request);
-    if (rejection) return reply(response, rejection, 'DSH_ADMISSION', '请通过当前 DSH 登录入口进入商业模拟。');
+    if (rejection) return reply(response, rejection, 'DSH_ADMISSION', '请通过当前 DSH 登录入口进入《活过第一年》。');
     if (request.method !== 'GET' && request.method !== 'HEAD') return reply(response, 405, 'METHOD', '此接口未提供这种操作。');
     if (request.url !== panelRoute + '/panel/config') return reply(response, 404, 'NOT_FOUND', '找不到这个接口。');
     response.writeHead(200, responseHeaders);

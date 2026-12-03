@@ -32,9 +32,9 @@ window.__ModuleLoader__.load({
             if (!alive) return;
             const url = data.ok ? safePanelUrl(data.panelUrl) : null;
             if (url) setPanelUrl(url);
-            else setMessage(data.message || '商业模拟面板暂未配置。');
+            else setMessage(data.message || '《活过第一年》面板暂未配置。');
           })
-          .catch(() => { if (alive) setMessage('暂时无法连接商业模拟，请稍后重试。'); });
+          .catch(() => { if (alive) setMessage('暂时无法连接《活过第一年》，请稍后重试。'); });
         return () => { alive = false; };
       }, []);
       if (panelUrl) return h('iframe', {src: panelUrl, title: 'Still in Business', style: frameStyle});
@@ -51,7 +51,7 @@ window.__ModuleLoader__.load({
       inject: ['slots'],
       apply(ctx) {
         ctx.slots.inject('sidebar.panellist', () => ctx.slots.register({
-          name: 'sidebar.panellist', id: 'still-in-business', order: 51, label: () => '商业模拟',
+          name: 'sidebar.panellist', id: 'still-in-business', order: 51, label: () => '活过第一年',
         }, Icon));
         ctx.slots.inject('main', () => ctx.slots.register({name: 'main', key: 'still-in-business'}, Panel));
       },
