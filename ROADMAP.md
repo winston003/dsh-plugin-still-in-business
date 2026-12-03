@@ -1,6 +1,6 @@
 # 路线图 · Roadmap
 
-> **English TL;DR** — *Still in Business (活过第一年)* is a server-authoritative business simulation. The plan: **one deterministic simulation kernel, many surfaces** — DSH plugin today; Web/PWA, WeChat Mini Game, and desktop next; community content packs, a versioned module API, deterministic replay and verified leaderboards on the way. Scope guardrails at the bottom — we say no as loudly as we say yes.
+> **English TL;DR** — *Still in Business (活过第一年)* is a standalone-playable business simulation built around a deterministic kernel. The plan: **one deterministic simulation kernel, many surfaces** — DSH plugin today; Web/PWA, WeChat Mini Game, and desktop next; community content packs, a versioned module API, deterministic replay and verified leaderboards on the way. Scope guardrails at the bottom — we say no as loudly as we say yes.
 
 ## 北极星
 
@@ -12,10 +12,9 @@
 ## 已交付（v0.1 · 当前）
 
 - **DSH 插件**：装上即玩的单机模式（随包前端 + 本地引擎 + 浏览器存档），零配置零依赖
-- **服务端权威模式**（可选）：状态投影 + 幂等动作代理 + 幕僚产物桥，凭据永不过浏览器
-- **部署裁剪**：特性开关（`STILL_IN_BUSINESS_CONFIG`），部署方按需收起入口与模块
-- **测试守卫**：宿主代理凭据隔离、代理守卫（Origin / 类型 / 体积 / 上游围栏 / 确认地址过滤）、静态白名单、manifest 一致性、用户开关合并语义，28 项断言
-- **真机验证**：本地 DSH 实例单机与服务端双模跑通
+- **部署裁剪**：特性开关（`STILL_IN_BUSINESS_CONFIG` / `STILL_IN_BUSINESS_CONFIG_FILE`），部署方按需收起入口与模块
+- **测试守卫**：宿主准入门、静态资产白名单、面板 URL scheme 守卫、部署裁剪配置、manifest 一致性、槽位注册表、用户开关合并语义与多语言矩阵，22 项断言
+- **真机验证**：本地 DSH 实例单机模式跑通（新开局、经营时钟、每日结算、刷新后存档恢复）
 - **✅ 用户侧模块开关**：设置面板「Modules」节，玩家可自选入口与模块；部署方三态定政策（硬关 / 锁定常开 🔒 / 用户自选），偏好存浏览器
 - **✅ 标题槽位注册表**：`fw-title-slots.js`——内建条目与恢复模块、社区模块走同一注册/渲染/派发协议（模块化切口；每日/挑战/个人资料/排行榜恢复时按同构条目注册）
 
@@ -50,7 +49,7 @@
 ## AI 原生（贯穿，不设阶段）
 
 - **边界**：结算归内核（确定性规则），叙事归内容层（模板先行，LLM 可选）——AI 不碰账本
-- **AI 幕僚**：已可用的桥接面（任务队列 / 交付物哈希 / 配额分类），后续做模型路由与用量计量
+- **AI 幕僚**：规划中的可选桥接面（任务队列 / 交付物哈希 / 配额分类）与模型路由、用量计量
 - **客户访谈 / NPC**：方向是"带信念区间的角色 + 先结算后叙事"，作为内容层模块探索
 
 ## 不做清单（说 no 和说 yes 一样响）

@@ -28,7 +28,7 @@
 - 🪪 **创始人档案**：玩法统计 → 能力雷达 → 可复制/打印的创始人 CV
 - 🎨 **体块美术**：three.js 低模办公室与街区，程序化生成，零外部素材
 - 🔒 **安全默认**：宿主准入门、静态资产精确白名单、fail-open 配置
-- 🧪 **23 项测试守卫**：零依赖零构建，`npm test` 即跑
+- 🧪 **22 项测试守卫**：零依赖零构建，`npm test` 即跑
 
 ## 1. 它是什么
 
@@ -52,7 +52,7 @@ DSH 控制台
 | 文件 | 内容 |
 | :--- | :--- |
 | `index.js` | 静态白名单分发（`/fw/*`）+ 面板配置端点（`/api/still-in-business/panel/config`） |
-| `client.js` | 浏览器托管壳（约 50 行）：侧栏入口 + main 区 iframe，面板地址取自 `/panel/config`，不自行拼接 |
+| `client.js` | 浏览器托管壳（约 60 行）：侧栏入口 + main 区 iframe，面板地址取自 `/panel/config`，不自行拼接 |
 | `browser/` | 随包的完整游戏前端（AGPL-3.0）：前端、本地引擎与全部素材；快照与改动见 [browser/PROVENANCE.md](./browser/PROVENANCE.md) |
 | `fw-features.js`（生成） | 部署裁剪配置行 + 引导脚本，随请求生成 |
 | `cordis.patch.yml` | cordis 插入配置（`dsh plugin add` 依据） |
@@ -145,7 +145,7 @@ docs/                                              架构文档
 
 ## 8. 已验证 / 未验证
 
-跑 `npm test`，23 项全过（本地 Node 24，CI 同绿）。
+跑 `npm test`，22 项全过（本地 Node 24，CI 同绿）。
 
 | 已验证 | 方法 |
 | :--- | :--- |

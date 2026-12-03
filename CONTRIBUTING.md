@@ -17,7 +17,7 @@ npm test          # 零依赖零构建，Node ≥ 24 直接跑
 ## 仓库结构
 
 ```
-index.js client.js adviser.js native-runner.js   插件桥接层（MIT）
+index.js client.js                                插件桥接层（MIT）
 browser/                                          游戏前端（AGPL-3.0）
   ├─ fw-economy.js fw-state.js fw-grid.js         模拟：经济/状态/网格
   ├─ fw-idea-career.js                            想法模型 · 创意实验室 · 侦察
@@ -63,7 +63,7 @@ docs/                                             架构文档
 - 原生 ES modules / 经典脚本，**零依赖零构建**——不引入打包器与运行时依赖。
 - 本仓是上游衍生分支：不得使用上游品牌（游戏原名、导师原名、logo），
   全部以 Still in Business / Mentor 指代；衍生链见 `browser/PROVENANCE.md`。
-- 安全模型是硬边界：实例凭据不过浏览器、代理白名单、fail-closed——
+- 安全模型是硬边界：宿主准入门、静态资产白名单、fail-open 配置——
   改动前先读 README「安全模型」一节与 `test/host.test.js`。
 
 ## 提交检查清单
@@ -72,7 +72,7 @@ docs/                                             架构文档
 - [ ] `node --check` 每个改动的 js 文件
 - [ ] 行为变化同步了 README（含数字与端点清单）
 - [ ] 新增入口/模块注册了 feature 键与测试断言
-- [ ] 不含上游品牌、硬编码凭据、网络外呼（插件默认只与本机及所配实例通信）
+- [ ] 不含上游品牌、硬编码凭据、网络外呼（插件纯本地运行，不发起外部网络请求）
 
 ## 许可
 

@@ -3,9 +3,8 @@ window.__ModuleLoader__.load({
   factory(require) {
     const {createElement: h, useEffect, useState} = require('react');
 
-    // 托管壳（fw 是唯一玩家前端）：本面板不再自绘经营界面，只负责把
-    // 远程运行时的 /fw?server=1 装进受限 iframe。经济、身份与动作权威
-    // 全在运行时；插件侧继续经 /api/still-in-business/* 代理动作、观测与幕僚产物。
+    // 托管壳（fw 是唯一玩家前端）：把随包前端 /fw/fw.html 装进 iframe，
+    // 面板地址从 /api/still-in-business/panel/config 获取，不自行拼接。
     const frameStyle = {border: '0', width: '100%', height: '100%', display: 'block', background: '#f4f3ee'};
     const noticeStyle = {
       height: '100%', display: 'grid', placeItems: 'center', padding: '24px',

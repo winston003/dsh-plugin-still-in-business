@@ -3,7 +3,7 @@ Copyright (c) 2026 WarmByteStudio
 
 This package is a combined work with per-directory licensing:
 
-  index.js, client.js, adviser.js, native-runner.js, test/, docs
+  index.js, client.js, test/, docs
       MIT — see LICENSE
 
   browser/

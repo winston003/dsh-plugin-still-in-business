@@ -42,8 +42,8 @@ tobeficv/founders-way          原版游戏（AGPL-3.0，© Felipe Callejas）
   `Layer …` / `Phase …` / `[已删: …]` 等结构注释，本次未做注释级清洗（已知收尾项）。
   游戏机制文案（含 i18n 词典的游戏条目）未改动。
 - 未包含上游的 `ops.*`（运营/观测台）——那属于部署侧的运营工具，不属于玩家前端。
-- 标识符说明：`fw-*` 文件名、`FW_` 前缀的浏览器全局变量、`/fw` 路由与 `SIB_*`
-  环境变量是部署契约的一部分，与上游品牌无关，故保留。
+- 标识符说明：`fw-*` 文件名、`FW_` 前缀的浏览器全局变量、`/fw` 路由与
+  `STILL_IN_BUSINESS_*` 环境变量是部署契约的一部分，与上游品牌无关，故保留。
 
 ## 商标
 
@@ -56,8 +56,8 @@ AGPL 覆盖**；上游要求衍生分支使用不同名称。本衍生版因此�
 
 - 本目录代码按 **GNU AGPL-3.0** 发布（见 [LICENSE](./LICENSE)）；
   `fw-three.min.js` 上游为 MIT。
-- 插件桥接代码（仓库根的 `index.js` / `client.js` / `adviser.js` /
-  `native-runner.js`）与本文件按 **MIT** 发布，见仓库根 [LICENSE](../LICENSE)。
+- 插件桥接代码（仓库根的 `index.js` / `client.js`）与本文件按 **MIT** 发布，
+  见仓库根 [LICENSE](../LICENSE)。
 - 游戏内 Credits 提供 **Corresponding Source** 链接（AGPL-3.0 §13 对网络分发的要求）。
 - 上游的完整第三方声明见 [上游仓库的 THIRD-PARTY-NOTICES.md](https://github.com/tobeficv/founders-way/blob/main/THIRD-PARTY-NOTICES.md)。
 
