@@ -1,7 +1,7 @@
 // Host test: a fake DSH host asserting that the plugin authenticates the browser,
 // serves the bundled front end with a strict whitelist, and answers the panel
-// config with the standalone (local engine) mode. The plugin never proxies to a
-// server in this edition — that is the internal deployment's responsibility.
+// config with the standalone (local engine) mode. There is no upstream to proxy:
+// this edition only serves the bundled front end.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';

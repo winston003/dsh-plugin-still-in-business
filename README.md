@@ -5,7 +5,7 @@
 ![Node](https://img.shields.io/badge/node-%E2%89%A524-brightgreen)
 ![DSH](https://img.shields.io/badge/DSH-0.2.1--rc.5-blue)
 
-**活过第一年（Still in Business）** 的 DSH 插件：**装上即玩的单机经营模拟**——游戏前端与本地引擎随包分发，进度存浏览器，不需要任何服务端、账号与配置。
+**活过第一年（Still in Business）** 的 DSH 插件：**装上即玩的单机经营模拟**——游戏前端与本地引擎随包分发，进度存浏览器，不需要任何后端、账号与配置。
 
 **EN**: DSH plugin for **Still in Business (活过第一年)**, a business simulation game. Play standalone out of the box — the front end and local engine ship with the plugin, saves live in the browser. Zero configuration, zero dependencies, zero accounts.
 
@@ -59,7 +59,7 @@ DSH 控制台
 
 ## 3. 前置条件
 
-**没有前置条件**——装上就能玩。游戏不需要服务端、账号、密钥或任何外部资源：
+**没有前置条件**——装上就能玩。游戏不需要后端、账号、密钥或任何外部资源：
 美术程序化生成，音效由浏览器实时合成。
 
 ## 4. 安装
