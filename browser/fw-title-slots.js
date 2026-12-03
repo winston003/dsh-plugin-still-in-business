@@ -47,6 +47,8 @@
 (function () {
   'use strict';
   const S = globalThis.FW_TITLE_SLOTS;
+  S.add({ id: 'resume', icon: '▶️', label: '▶️ Back to your company', main: true, section: 'main', order: 5,
+    when: st => !!st.server });   // 远程运行时模式专用：从开局页回到经营视图（进度在服务端）
   S.add({ id: 'continue', icon: '▶️', label: 'Continue', main: true, section: 'main', order: 10,
     when: st => !!st.g,
     sub: st => `${st.esc(st.g.name)} · day ${st.g.day} · ${st.money(st.g.cash)}` });

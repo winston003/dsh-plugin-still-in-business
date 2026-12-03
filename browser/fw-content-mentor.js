@@ -285,12 +285,13 @@ function lastGame() {
 function renderTitle() {
   const g = lastGame(), n = Object.keys(allProjects()).length;
   const feat = window.FW_FEATURES || { off: () => false };
-  const state = { g, n, esc, money };
+  const server = typeof FW_SERVER !== 'undefined' && FW_SERVER.enabled;
+  const state = { g, n, esc, money, server };
   // 标题按钮由槽位注册表渲染（fw-title-slots.js）：内建条目 + 恢复模块 + 社区注册条目同场竞技。
   let items = FW_TITLE_SLOTS.visible(feat, state);
-  // 远程运行时模式：continue/new/load/quick/scout 都是本地存档语义（进度在服务端），只留客户端工具入口。
-  if (typeof FW_SERVER !== 'undefined' && FW_SERVER.enabled) {
-    items = items.filter(e => e.id === 'settings' || e.id === 'howto');
+  // 远程运行时模式：continue/new/load/quick/scout 都是本地存档语义（进度在服务端），只留 回到经营/设置/指南。
+  if (server) {
+    items = items.filter(e => e.id === 'resume' || e.id === 'settings' || e.id === 'howto');
     tbtns.innerHTML = FW_TITLE_SLOTS.render(items, state)
       + '<p class="note">' + trHTML('☁️ Remote runtime mode — progress lives on the server. Client tools only (settings / how to play).') + '</p>';
     return;
