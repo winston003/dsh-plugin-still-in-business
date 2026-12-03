@@ -1,0 +1,19 @@
+dsh-plugin-still-in-business
+Copyright (c) 2026 WarmByteStudio
+
+This package is a combined work with per-directory licensing:
+
+  index.js, client.js, adviser.js, native-runner.js, test/, docs
+      MIT — see LICENSE
+
+  browser/
+      GNU AGPL-3.0 — see browser/LICENSE
+      Derived from tobeficv/founders-way (© Felipe Callejas, AGPL-3.0)
+      via winston003/founders-way-zh; see browser/PROVENANCE.md.
+
+  browser/fw-three.min.js
+      MIT — three.js, Copyright 2010-2021 Three.js Authors
+
+The SPDX license expression for the package is (MIT AND AGPL-3.0-only).
+The corresponding source for the AGPL part is this repository; the running
+game's Credits panel also links to it.
