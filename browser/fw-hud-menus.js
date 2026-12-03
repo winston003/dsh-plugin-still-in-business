@@ -487,6 +487,7 @@ document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => {
   else if (m === 'layout') { ui.pos = {}; ui.min = {}; const open = Object.keys(wins).filter(k => k !== 'person'); Object.keys(wins).forEach(k => { wins[k].remove(); delete wins[k]; }); open.forEach(k => openWin(k)); saveUI(); }
   else if (m === 'closeall') Object.keys(wins).forEach(closeWin);
   else if (m === 'guide') openGuide();
+  else if (m === 'settings') openSettings();
   else if (m === 'exit') { if (!(typeof FW_SERVER !== 'undefined' && FW_SERVER.enabled)) { save(); toast('💾 Game saved', 'good'); } showTitle(); }
   // [已删: FW 原生引导 15 步重播教程菜单入口（m === 'tutorial'）] 停用。
   else { save(); if (build.on) exitBuild(); homeTab = m; showHome(); }

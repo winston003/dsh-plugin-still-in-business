@@ -303,17 +303,7 @@ function titlePanel(title, html) {
   tset.hidden = false;
 }
 const TITLE_FEATURE = { quick: 'ideaLab', scout: 'scout', howto: 'mentor' };
-tbtns.addEventListener('click', e => {
-  const t = e.target.closest('[data-t]'); if (!t) return;
-  const gated = TITLE_FEATURE[t.dataset.t];
-  if (gated && window.FW_FEATURES && FW_FEATURES.off(gated)) return;
-  if (window.FW_TITLE_SLOTS && FW_TITLE_SLOTS.dispatch(t.dataset.t)) return;
-  switch (t.dataset.t) {
-    case 'continue': { const g = lastGame(); if (g !== S) loadProject(g.id); hideTitle(); if (!document.getElementById('modal').hidden || modalQ.length) showModal(); break; }
-    case 'new': case 'load': case 'scout': case 'profile':
-      hideTitle(); homeTab = t.dataset.t === 'load' ? 'projects' : t.dataset.t; showHome(); break;
-    // [已删: ranking / trials / profile / daily 标题页分支] 停用。
-    case 'settings': {
+function openSettings() {
       // 用户侧模块开关：部署配置定边界（disabled 硬关 / locked 常开），其余由玩家自选，
       // 偏好存浏览器。锁定的入口显示 🔒 且不可切换。
       let modRows = '';
@@ -365,8 +355,19 @@ tbtns.addEventListener('click', e => {
         const btnKey = TITLE_BUTTON_OF[key];
         if (btnKey) { const stale = tbtns.querySelector(`[data-t="${btnKey}"]`); if (stale) stale.style.display = on ? '' : 'none'; }
       });
-      break;
     }
+
+tbtns.addEventListener('click', e => {
+  const t = e.target.closest('[data-t]'); if (!t) return;
+  const gated = TITLE_FEATURE[t.dataset.t];
+  if (gated && window.FW_FEATURES && FW_FEATURES.off(gated)) return;
+  if (window.FW_TITLE_SLOTS && FW_TITLE_SLOTS.dispatch(t.dataset.t)) return;
+  switch (t.dataset.t) {
+    case 'continue': { const g = lastGame(); if (g !== S) loadProject(g.id); hideTitle(); if (!document.getElementById('modal').hidden || modalQ.length) showModal(); break; }
+    case 'new': case 'load': case 'scout': case 'profile':
+      hideTitle(); homeTab = t.dataset.t === 'load' ? 'projects' : t.dataset.t; showHome(); break;
+    // [已删: ranking / trials / profile / daily 标题页分支] 停用。
+    case 'settings': openSettings(); break;
     case 'howto': openGuide(); break;
     case 'quick': quickPanel(); break;
     // [已删: case 'daily' 入口] 停用 Daily。

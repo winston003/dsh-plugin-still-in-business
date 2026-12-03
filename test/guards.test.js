@@ -214,3 +214,19 @@ test('远程运行时模式：回开局页不是死胡同——CSS 不整页隐�
   const i18n = readFileSync(new URL('../browser/fw-i18n.js', import.meta.url), 'utf8');
   assert.ok(i18n.includes('"🏠 开局页"') && i18n.includes('"💾 保存并回到开局页"'), 'zh 词典须用「开局页」命名');
 });
+
+test('设置入口前置：经营页菜单可开设置——tset 独立于 #title，菜单有 settings 项与分发', () => {
+  const html = readFileSync(new URL('../browser/fw.html', import.meta.url), 'utf8');
+  const tset = html.indexOf('<div id="tset"');
+  const titleStart = html.indexOf('<div id="title"');
+  const titleEnd = html.indexOf('</div>', html.indexOf('id="tsetb"'));
+  assert.ok(tset > -1, 'tset 必须存在');
+  assert.ok(tset < titleStart || tset > titleEnd, 'tset 不得在 #title 内（经营态开不了设置）');
+  assert.match(html, /data-m="settings"/, '顶栏菜单必须有设置项');
+  const menus = readFileSync(new URL('../browser/fw-hud-menus.js', import.meta.url), 'utf8');
+  assert.match(menus, /m === 'settings'\) openSettings\(\)/, '菜单分发必须接 openSettings');
+  const mentor = readFileSync(new URL('../browser/fw-content-mentor.js', import.meta.url), 'utf8');
+  assert.match(mentor, /function openSettings\(\)/, 'openSettings 必须是全局函数（跨文件菜单调用）');
+  const css = readFileSync(new URL('../browser/fw-shell.css', import.meta.url), 'utf8');
+  assert.match(css, /#tset\{position:fixed[^}]*z-index:1000\}/, '设置 overlay 必须压过经营窗口（zTop 无限爬升）');
+});
