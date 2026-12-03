@@ -1,3 +1,7 @@
+// The engine generation the adviser prompt/overlay is written against. Single source of truth:
+// the runtime check, the error message and package.json `engines.dsh` all read this constant.
+export const DSH_VERSION = '0.2.1-rc.5';
+
 // Shared native runner for the standalone preview and the DSH plug-in.
 import {spawn} from 'node:child_process';
 import {writeFile} from 'node:fs/promises';
@@ -103,7 +107,7 @@ export function createNativeDshRunner({binary=process.env.DSH_ADVISER_BIN||'dsh'
     const version=await capture(['--version'],'',10000);
     if(signal?.aborted)throw new BridgeError('RESULT_UNKNOWN','DSH 执行已中断。',409);
     const installed=version.stdout.trim();
-    if(version.code!==0||!/^0\.2\.1-rc\.5$/.test(installed))throw new BridgeError('DSH_VERSION','当前幕僚使用 DSH 0.2.1-rc.5，请核对已安装版本。',503);
+    if(version.code!==0||installed!==DSH_VERSION)throw new BridgeError('DSH_VERSION',`当前幕僚使用 DSH ${DSH_VERSION}，请核对已安装版本。`,503);
     const result=await capture(['headless','--patch',overlay,'--json','-'],prompt,timeoutMs);
     if(result.timedOut||result.limited)throw new BridgeError('RESULT_UNKNOWN','DSH 执行已超时或中断，结果待核查；不会自动重跑。',409);
     if(result.code!==0){

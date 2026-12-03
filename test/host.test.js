@@ -4,9 +4,16 @@
 // the bundled front end (standalone mode) when no server is configured.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { mkdtempSync } from 'node:fs';
 import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 import { apply } from '../index.js';
+
+// apply() opens the adviser SQLite database as soon as an instance credential exists. Keep that
+// out of the real $DSH_HOME so `npm test` is safe (and pass/fail independent of the host env).
+process.env.SIB_ADVISER_DATA_DIR = mkdtempSync(path.join(tmpdir(), 'sib-host-test-'));
 
 async function listen(t, handler) {
   const server = createServer(handler);
@@ -79,7 +86,7 @@ test('DSH Host authenticates the browser and proxies only the player scope with 
   const headers = { ...forged, Cookie: 'dsh=authenticated' };
   const config = await request('/rental/config', {headers});
   assert.deepEqual(await config.json(), {ok: true, confirmationUrl: 'https://approval.example/gw/rental'});
-  // 服务端模式：panel/config 下发服务端可信 origin（fw?server=1 的宿主）。
+  // 远程运行时模式：panel/config 下发运行时可信 origin（fw?server=1 的宿主）。
   const panel = await request('/panel/config', {headers});
   assert.deepEqual(await panel.json(), {ok: true, mode: 'server', panelUrl: service + '/fw?server=1'});
   // 静态分发走精确白名单：随包前端之外的资产地址一律 404。
@@ -93,7 +100,7 @@ test('DSH Host authenticates the browser and proxies only the player scope with 
     ['/panel/config', {headers: forged}, 401],
     ['/panel/config', {headers, method: 'POST'}, 405],
     ['/assets/atlas-board.js', {headers}, 404],
-    ['/teacher', { headers }, 404],
+    ['/legacy', { headers }, 404],
     ['/rental/confirm', { headers }, 404],
     ['/posts/a%2Fb', { headers }, 404],
     ['/plaza', { headers }, 404],
@@ -161,7 +168,7 @@ test('SIB_PANEL_ORIGIN decouples browser iframe origin from internal SIB_SERVICE
     return host + routes[0].path;
   };
 
-  // 显式配置浏览器可达的公网/本机面板域：与内部 SIB_SERVICE_URL 解耦。
+  // 显式配置浏览器可达的公网/本机面板域：与容器内 SIB_SERVICE_URL 解耦。
   const decoupled = await mount('http://127.0.0.1:19475');
   const okRes = await fetch(decoupled + '/panel/config', {headers: {Cookie: 'dsh=authenticated'}});
   assert.equal(okRes.status, 200);
@@ -204,7 +211,7 @@ test('standalone mode: the bundled front end is served with a strict whitelist a
     webServer: { register(value) { routes.push(value); } },
   });
 
-  // 未配置服务端：面板配置仍应答，落到随包前端的单机模式。
+  // 未配置运行时：面板配置仍应答，落到随包前端的单机模式。
   const panel = await fetch(host + '/api/still-in-business/panel/config', {headers: {Cookie: 'dsh=authenticated'}});
   assert.equal(panel.status, 200);
   assert.deepEqual(await panel.json(), {ok: true, mode: 'local', panelUrl: host + '/fw/fw.html'});
