@@ -14,6 +14,7 @@ import {readFile} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {loadDeployment} from '../lib/deployment.mjs';
 import {resolveFrontConfig} from '../lib/front-config.mjs';
 import {buildUiHtml} from '../lib/ui-bundle.mjs';
 import {describeSave, openStore} from './store.mjs';
@@ -122,8 +123,10 @@ export async function createMcpApp({
   const {root, data} = resolvePaths({pluginRoot, dataDir, env});
   const pkg = await readFile(path.join(root, 'package.json'), 'utf8').then(JSON.parse).catch(() => ({}));
   const version = typeof pkg.version === 'string' ? pkg.version : '0.0.0';
-  // 部署裁剪：与 DSH 插件同一份环境变量、同一套 fail-open 语义，直接烘进内联包。
-  const frontConfig = resolveFrontConfig(env);
+  // 部署配置兜底 + 裁剪：与 DSH 插件同一份 deployment.json / 环境变量、同一套 fail-open 语义，直接烘进内联包。
+  const deployment = loadDeployment(env, {root});
+  if (deployment.error) log(deployment.error + ': deployment file ignored, falling back to the environment.');
+  const frontConfig = resolveFrontConfig(deployment.env);
   if (frontConfig.error) log(frontConfig.error + ': feature configuration ignored, everything stays on.');
   const hostScript = await readFile(path.join(root, 'mcp-app', 'fw-host.js'), 'utf8');
   const bundle = await buildUiHtml({

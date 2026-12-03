@@ -3,7 +3,9 @@ import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {createRentalAdviser} from './adviser.js';
+import {loadDeployment} from './lib/deployment.mjs';
 import {FRONT_FEATURE_KEYS, FRONT_MODULE_KEYS, resolveFrontConfig} from './lib/front-config.mjs';
+
 
 // 《活过第一年（Still in Business）》DSH 插件宿主侧：默认纯单机（随包前端 + 本地引擎 + 浏览器存档，
 // 零配置零依赖）；部署方配置 SIB_* 后，同一份代码升级为远程运行时模式——动作代理到运行时账本、
@@ -138,17 +140,23 @@ function frontName(rawRest) {
 }
 
 export function apply(ctx) {
+  // 部署配置兜底：包内 deployment.json（部署方烘入）提供默认值，进程 env 永远覆盖；
+  // 都没有就是纯单机——这是社区默认形态，行为与历史版本一致。
+  const deployment = loadDeployment(process.env);
+  if (deployment.error) {
+    console.warn('[still-in-business] ' + deployment.error + ': deployment file ignored, falling back to the environment.');
+  }
+  const env = deployment.env;
   // 远程运行时配置：service（账本地址+实例凭据）齐了才算 available；panel 是面板地址覆盖。
-  // 什么都不配就是纯单机——这是社区默认形态，行为与历史版本一致。
-  const origin = serviceOrigin(process.env.SIB_SERVICE_URL);
-  const rawPanelOrigin = process.env.SIB_PANEL_ORIGIN;
+  const origin = serviceOrigin(env.SIB_SERVICE_URL);
+  const rawPanelOrigin = env.SIB_PANEL_ORIGIN;
   const panelConfigured = typeof rawPanelOrigin === 'string' && rawPanelOrigin.trim() !== '';
   const panelOrigin = panelConfigured ? serviceOrigin(rawPanelOrigin.trim()) : origin;
-  const token = process.env.SIB_INSTANCE_TOKEN;
-  const confirmationAddress = process.env.SIB_RENTAL_CONFIRM_URL;
+  const token = env.SIB_INSTANCE_TOKEN;
+  const confirmationAddress = env.SIB_RENTAL_CONFIRM_URL;
   const available = Boolean(origin) && /^[a-zA-Z0-9_-]{32,256}$/.test(token ?? '');
-  const dshHome = process.env.DSH_HOME;
-  const adviserRoot = process.env.SIB_ADVISER_DATA_DIR || (dshHome && path.join(dshHome, 'still-in-business', 'rental-adviser'));
+  const dshHome = env.DSH_HOME;
+  const adviserRoot = env.SIB_ADVISER_DATA_DIR || (dshHome && path.join(dshHome, 'still-in-business', 'rental-adviser'));
   const instanceHeaders = {Authorization: 'Bearer ' + token, Accept: 'application/json'};
   async function customerData(endpoint, data) {
     const upstream = await fetch(origin + '/api/sim' + endpoint, {
@@ -174,7 +182,7 @@ export function apply(ctx) {
   }) : null;
 
   // 部署裁剪配置：解析一次，生成随部署生效的 fw-features.js（前端按开关收起入口与模块）。
-  const frontConfig = resolveFrontConfig(process.env);
+  const frontConfig = resolveFrontConfig(env);
   if (frontConfig.error) {
     console.warn('[still-in-business] ' + frontConfig.error + ': feature configuration ignored, everything stays on.');
   }

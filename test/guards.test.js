@@ -3,11 +3,13 @@
 // response fence, the deployment config file, and URL scheme hygiene.
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { loadDeployment } from '../lib/deployment.mjs';
+import { resolveFrontConfig } from '../lib/front-config.mjs';
 import { apply } from '../index.js';
 
 const dataDir = mkdtempSync(path.join(tmpdir(), 'sib-guards-'));
@@ -154,4 +156,50 @@ test('面板地址只产出 http(s)：x-forwarded-proto 不能改写 scheme', as
   assert.match(body.panelUrl, /^http:\/\//);
   const comma = await (await fetch(api('/panel/config'), { headers: { 'x-forwarded-proto': 'https, http' } })).json();
   assert.match(comma.panelUrl, /^https:\/\//);
+});
+
+test('deployment.json 兜底：无文件零影响，service 填默认值，env 永远优先，坏文件 fail-open', () => {
+  const read = (file) => readFileSync(file, 'utf8');
+  const root = mkdtempSync(path.join(tmpdir(), 'sib-deploy-test-'));
+  const load = (env) => loadDeployment(env, { root, read });
+
+  // 无文件：原 env 原样返回，零副作用。
+  const none = load({ SIB_INSTANCE_TOKEN: 't'.repeat(40) });
+  assert.deepEqual(none, { env: { SIB_INSTANCE_TOKEN: 't'.repeat(40) } });
+
+  // service 段只填未设置的键；env 已设的键永远优先。
+  writeFileSync(path.join(root, 'deployment.json'), JSON.stringify({
+    service: { url: 'https://runtime.example', token: 'dep-token', panelOrigin: 'https://panel.example' },
+  }), 'utf8');
+  const filled = load({});
+  assert.deepEqual(
+    { url: filled.env.SIB_SERVICE_URL, token: filled.env.SIB_INSTANCE_TOKEN, panel: filled.env.SIB_PANEL_ORIGIN },
+    { url: 'https://runtime.example', token: 'dep-token', panel: 'https://panel.example' },
+  );
+  const overridden = load({ SIB_SERVICE_URL: 'https://override.example' });
+  assert.equal(overridden.env.SIB_SERVICE_URL, 'https://override.example', 'env 覆盖 deployment');
+  assert.equal(overridden.env.SIB_PANEL_ORIGIN, 'https://panel.example', '未覆盖的键继续用 deployment');
+
+  // features 段在没有更优先来源时序列化为 STILL_IN_BUSINESS_CONFIG，校验复用 resolveFrontConfig。
+  writeFileSync(path.join(root, 'deployment.json'), JSON.stringify({
+    features: { disabledFeatures: ['ideaLab'], lockedModules: ['finance'] },
+  }), 'utf8');
+  const features = load({});
+  assert.equal(features.error, undefined);
+  const resolved = resolveFrontConfig(features.env);
+  assert.deepEqual(resolved.config.disabledFeatures, ['ideaLab']);
+  assert.deepEqual(resolved.config.lockedModules, ['finance']);
+  // env 已有 STILL_IN_BUSINESS_CONFIG_FILE 时不注入 features。
+  const withFile = load({ STILL_IN_BUSINESS_CONFIG_FILE: '/elsewhere.json' });
+  assert.equal(withFile.env.STILL_IN_BUSINESS_CONFIG, undefined);
+
+  // 坏文件 fail-open：返回 error 码并回落原 env。
+  writeFileSync(path.join(root, 'deployment.json'), '{not json', 'utf8');
+  assert.equal(load({}).error, 'DEPLOYMENT_UNREADABLE');
+  writeFileSync(path.join(root, 'deployment.json'), '[]', 'utf8');
+  assert.equal(load({}).error, 'DEPLOYMENT_NOT_OBJECT');
+  writeFileSync(path.join(root, 'deployment.json'), '{"mystery":{}}', 'utf8');
+  assert.equal(load({}).error, 'DEPLOYMENT_UNKNOWN_KEY');
+  writeFileSync(path.join(root, 'deployment.json'), '{"service":"https://x"}', 'utf8');
+  assert.equal(load({}).error, 'DEPLOYMENT_NOT_OBJECT');
 });

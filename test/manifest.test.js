@@ -32,7 +32,13 @@ test('宿主侧插件导出名与 cordis insert id 一致，客户端模块 id �
 });
 
 test('files 清单与 engines 声明真实且与代码一致', () => {
+  // deployment.json 是部署方烘进私有产物的注入点：允许在 files 清单里，但公开发行（本仓与 npm 包）不得携带——
+  // 它不存在时默认形态就是纯单机，这是发行承诺。
   for (const file of pkg.files) {
+    if (file === 'deployment.json') {
+      assert.ok(!existsSync(fileURLToPath(new URL(file, root))), '公开仓不得包含 deployment.json（默认单机是发行承诺）');
+      continue;
+    }
     assert.ok(existsSync(fileURLToPath(new URL(file, root))), `files 缺文件：${file}`);
   }
   assert.ok(pkg.files.includes('browser'), 'files 必须包含随包前端目录 browser/');
