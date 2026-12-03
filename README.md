@@ -1,5 +1,7 @@
 # dsh-plugin-still-in-business
 
+<p align="center"><img src="assets/brand/lockup.png" alt="Still in Business — a shop sign, still hanging on" width="520"></p>
+
 [![CI](https://github.com/winston003/dsh-plugin-still-in-business/actions/workflows/ci.yml/badge.svg)](https://github.com/winston003/dsh-plugin-still-in-business/actions/workflows/ci.yml)
 [![License: MIT (bridge) / AGPL-3.0 (game)](https://img.shields.io/badge/License-MIT%20%2B%20AGPL--3.0-blue.svg)](#-许可与商标)
 ![Node](https://img.shields.io/badge/node-%E2%89%A524-brightgreen)
