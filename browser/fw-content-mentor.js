@@ -367,6 +367,7 @@ function showCredits() {
   titlePanel('Credits', `<div class="credits">
     <p><b>Founder's Way</b><br>Game design & development<br><span data-notr>Felipe Callejas</span></p>
     <p><b>Still in Business</b><br>DSH plugin edition &amp; deployment shell<br><span data-notr>WarmByteStudio</span></p>
+    <p><b>Source</b><br>This modified front end is offered under AGPL-3.0:<br><a href="https://github.com/winston003/dsh-plugin-still-in-business" target="_blank" rel="noopener noreferrer">Corresponding Source</a></p>
     <p><b>Icons</b><br>Pixelarticons by Gerrit Halfmann · MIT License</p>
     <p><b>3D engine</b><br>three.js by the three.js authors · MIT License</p>
     <p><b>Fonts</b><br>Pixelify Sans (Stefie Justprince) and Nunito (Vernon Adams and others) · SIL Open Font License 1.1 · served by Google Fonts</p>

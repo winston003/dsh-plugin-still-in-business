@@ -7,14 +7,15 @@
 
 ```
 tobeficv/founders-way          原版游戏（AGPL-3.0，© Felipe Callejas）
-  └─ founders-way-zh           中文分支（AGPL-3.0）
-      └─ 活过第一年内部主线 web/fw-*（快照 6161d50，2026-12-03）
-          └─ 本仓 browser/     随包分发副本
+  └─ founders-way-zh           中文分支（AGPL-3.0，https://github.com/winston003/founders-way-zh）
+      └─ 本仓 browser/         随包分发副本（上游代码的模块化整理 + 下述改动）
 ```
 
 - `fw-three.min.js`：[three.js](https://github.com/mrdoob/three.js)，MIT License。
 
-## 与上游的差异（除此之外逐字节一致）
+## 与上游的差异
+
+本目录把上游的单文件前端整理为 `fw-*.js` 模块，并做了以下改动：
 
 - `fw.html`：资产引用由根绝对路径（`/fw-*.js`、`/fw-shell.css`）改为相对路径，
   使本前端可挂载在插件的 `/fw` 路由前缀下；新增第一个脚本引用 `fw-features.js`。
@@ -37,12 +38,12 @@ tobeficv/founders-way          原版游戏（AGPL-3.0，© Felipe Callejas）
   3D 招牌与运镜字幕、分享模板、制作名单与 i18n 词典键值统一更名为
   **Still in Business / 活过第一年**——按上游 TRADEMARKS.md 政策
   （"Forks must use a different name"）执行；原版署名在制作名单中完整保留。
-- 注释级清洗（**不改变任何运行行为**）：移除上游快照里的内部过程注释
-  （内部改造分级标记、内部项目名、内部代号与后续集成计划）。游戏机制文案
-  （含 i18n 词典的游戏条目）未改动。
-- 未包含上游的 `ops.*`（运营/教师观测台）——那属于服务端部署，不属于玩家前端。
-- 内部标识符说明：`fw-*` 文件名、`FW_` 前缀的浏览器全局变量、`/fw` 路由与
-  `SIB_*` 环境变量是部署线契约与内部标识符，与上游品牌无关，故保留。
+- 注释保留（**不改变任何运行行为**）：源码里仍能看到整理过程中留下的
+  `Layer …` / `Phase …` / `[已删: …]` 等结构注释，本次未做注释级清洗（已知收尾项）。
+  游戏机制文案（含 i18n 词典的游戏条目）未改动。
+- 未包含上游的 `ops.*`（运营/观测台）——那属于部署侧的运营工具，不属于玩家前端。
+- 标识符说明：`fw-*` 文件名、`FW_` 前缀的浏览器全局变量、`/fw` 路由与 `SIB_*`
+  环境变量是部署契约的一部分，与上游品牌无关，故保留。
 
 ## 商标
 
@@ -57,10 +58,11 @@ AGPL 覆盖**；上游要求衍生分支使用不同名称。本衍生版因此�
   `fw-three.min.js` 上游为 MIT。
 - 插件桥接代码（仓库根的 `index.js` / `client.js` / `adviser.js` /
   `native-runner.js`）与本文件按 **MIT** 发布，见仓库根 [LICENSE](../LICENSE)。
-- 上游的完整第三方声明见 FW 服务端仓库的 `THIRD-PARTY-NOTICES.md`。
+- 游戏内 Credits 提供 **Corresponding Source** 链接（AGPL-3.0 §13 对网络分发的要求）。
+- 上游的完整第三方声明见 [上游仓库的 THIRD-PARTY-NOTICES.md](https://github.com/tobeficv/founders-way/blob/main/THIRD-PARTY-NOTICES.md)。
 
 ## 升级流程
 
-上游前端更新后：复制对应 `web/fw-*` 文件与本说明的快照提交号、重跑
-`fw.html` 的相对路径改写与品牌更名、核对 `frontFiles` 白名单与
-`test/manifest.test.js` 的资产完整性守卫，一次性提交。
+上游前端更新后：复制对应前端文件、重跑 `fw.html` 的相对路径改写与品牌更名、
+更新本说明的改动清单、核对 `frontFiles` 白名单与 `test/manifest.test.js` 的
+资产完整性守卫，一次性提交。
