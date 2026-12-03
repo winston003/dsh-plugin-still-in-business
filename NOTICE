@@ -14,6 +14,15 @@ This package is a combined work with per-directory licensing:
   browser/fw-three.min.js
       MIT — three.js, Copyright 2010-2021 Three.js Authors
 
+  assets/icon-180.png, assets/icon-1024.png, assets/brand/
+      MIT — logo drawn for this fork; see docs/brand/logo-spec.md.
+      Original to this project: the upstream Founder's Way logo, splash
+      animation and the mentor character "Doc" are not used (upstream
+      TRADEMARKS.md requires forks to replace the logo).
+
+  assets/screenshot-*.png
+      Screen captures of the AGPL-3.0 game front end in browser/; same terms.
+
 The SPDX license expression for the package is (MIT AND AGPL-3.0-only).
 The corresponding source for the AGPL part is this repository; the running
 game's Credits panel also links to it.
