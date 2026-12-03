@@ -31,6 +31,7 @@ tobeficv/founders-way          原版游戏（AGPL-3.0，© Felipe Callejas）
 - **个人资料模块恢复**（上游原版同构）：`computeSkills` / `radarSVG` 骨架接线为完整
   模块（能力雷达 + 创始人 CV + 资金就绪清单），数据全部本地存取（`STORE + '-profile'`），
   无任何网络行为；挑战/每日计分通道留待对应模块恢复时接入。
+- **provider 接缝保留**：前端保留上游的 provider 扩展点（`FW_SERVER` / `loadFromServer` 等约 7 处引用，均有 `typeof` 守卫、单机下不会执行）。本仓随附 Local（本地引擎），不随附任何远程连接器；需要在线/联机形态时由此扩展点接入。
 - 消费点：`fw-operating-model.js`（`canOpen`/`syncSurfaces` 模块显隐）、
   `fw-content-mentor.js`（标题页入口按钮）、`fw-sim-world.js`（目标面板）按
   `FW_FEATURES` 开关收起对应入口；开关关闭时仅隐藏入口，不改经济逻辑。

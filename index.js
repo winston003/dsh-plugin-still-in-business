@@ -1,8 +1,11 @@
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
-import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {FRONT_FEATURE_KEYS, FRONT_MODULE_KEYS, resolveFrontConfig} from './lib/front-config.mjs';
+
+// 部署裁剪配置的解析与 MCP 应用（mcp-app/）共用同一份实现，这里原样再导出。
+export {FRONT_FEATURE_KEYS, FRONT_MODULE_KEYS, resolveFrontConfig};
 
 export const name = 'still-in-business';
 export const inject = ['webServer', 'connection'];
@@ -54,56 +57,6 @@ function frontName(rawRest) {
   } catch {
     return null;
   }
-}
-
-// 部署裁剪配置：社区默认全量（什么都不配）；部署方可通过配置屏蔽部分入口与模块，
-// 或把某些入口锁定为常开（用户不可关闭）。
-// 配置来源（按序）：STILL_IN_BUSINESS_CONFIG（内联 JSON）→ STILL_IN_BUSINESS_CONFIG_FILE（文件路径）。
-// 非法配置一律 fail-open 到全量并打日志——裁剪是运营偏好，不该让部署起不来。
-export const FRONT_FEATURE_KEYS = Object.freeze(['profile', 'ideaLab', 'scout', 'goals', 'mentor']);
-export const FRONT_MODULE_KEYS = Object.freeze(['product', 'validate', 'market', 'finance', 'team', 'hire', 'office', 'build', 'pitch', 'log']);
-// A fresh object per call: the arrays are shared state otherwise (Object.freeze is shallow).
-const emptyFrontConfig = () => ({disabledFeatures: [], disabledModules: [], lockedFeatures: [], lockedModules: []});
-
-export function resolveFrontConfig(env) {
-  const empty = emptyFrontConfig;
-  let source = null;
-  if (typeof env.STILL_IN_BUSINESS_CONFIG === 'string' && env.STILL_IN_BUSINESS_CONFIG.trim() !== '') {
-    source = env.STILL_IN_BUSINESS_CONFIG;
-  } else if (typeof env.STILL_IN_BUSINESS_CONFIG_FILE === 'string' && env.STILL_IN_BUSINESS_CONFIG_FILE.trim() !== '') {
-    try {
-      source = readFileSync(env.STILL_IN_BUSINESS_CONFIG_FILE, 'utf8');
-    } catch {
-      return {config: empty(), error: 'CONFIG_FILE_UNREADABLE'};
-    }
-  }
-  if (source === null) return {config: empty()};
-  let parsed;
-  try {
-    parsed = JSON.parse(source);
-  } catch {
-    return {config: empty(), error: 'CONFIG_NOT_JSON'};
-  }
-  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) return {config: empty(), error: 'CONFIG_NOT_OBJECT'};
-  for (const key of Object.keys(parsed)) {
-    if (key !== 'disabledFeatures' && key !== 'disabledModules' && key !== 'lockedFeatures' && key !== 'lockedModules') {
-      return {config: empty(), error: 'CONFIG_UNKNOWN_KEY'};
-    }
-  }
-  const pick = (key, allowed) => {
-    const list = parsed?.[key];
-    if (list === undefined) return [];
-    if (!Array.isArray(list) || list.some(item => typeof item !== 'string' || !allowed.includes(item))) return null;
-    return [...list];
-  };
-  const disabledFeatures = pick('disabledFeatures', FRONT_FEATURE_KEYS);
-  const disabledModules = pick('disabledModules', FRONT_MODULE_KEYS);
-  const lockedFeatures = pick('lockedFeatures', FRONT_FEATURE_KEYS);
-  const lockedModules = pick('lockedModules', FRONT_MODULE_KEYS);
-  if (disabledFeatures === null || disabledModules === null || lockedFeatures === null || lockedModules === null) {
-    return {config: empty(), error: 'CONFIG_UNKNOWN_KEY'};
-  }
-  return {config: {disabledFeatures, disabledModules, lockedFeatures, lockedModules}};
 }
 
 export function apply(ctx) {
