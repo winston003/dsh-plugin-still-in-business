@@ -203,3 +203,14 @@ test('deployment.json 兜底：无文件零影响，service 填默认值，env �
   writeFileSync(path.join(root, 'deployment.json'), '{"service":"https://x"}', 'utf8');
   assert.equal(load({}).error, 'DEPLOYMENT_NOT_OBJECT');
 });
+
+test('远程运行时模式：回开局页不是死胡同——CSS 不整页隐藏 #title，renderTitle 保留客户端工具入口', () => {
+  const css = readFileSync(new URL('../browser/fw-shell.css', import.meta.url), 'utf8');
+  assert.ok(!/body\.server-mode #title[,{}]/.test(css), 'server-mode 不得整页隐藏 #title（回开局页会卡死在纯楼层）');
+  assert.match(css, /body\.server-mode #title \.tver\{display:none\}/, 'server 模式须藏「进度存浏览器」版本行（文案失实）');
+  const mentor = readFileSync(new URL('../browser/fw-content-mentor.js', import.meta.url), 'utf8');
+  assert.match(mentor, /FW_SERVER\.enabled[\s\S]{0,160}id === 'settings' \|\| e\.id === 'howto'/, 'renderTitle 必须有 server 变体（只留设置/指南）');
+  assert.match(mentor, /trHTML\('☁️ Remote runtime mode/, 'server 变体必须带提示行（走 i18n）');
+  const i18n = readFileSync(new URL('../browser/fw-i18n.js', import.meta.url), 'utf8');
+  assert.ok(i18n.includes('"🏠 开局页"') && i18n.includes('"💾 保存并回到开局页"'), 'zh 词典须用「开局页」命名');
+});

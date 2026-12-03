@@ -434,7 +434,8 @@
   /* ---------- server-backed mode ---------- */
   /* 服务端模式不再隐藏游戏画面：3D 场景、顶栏、功能坞都保留，
      面板作为右侧抽屉叠在上面。经济由服务端结算，本地只负责渲染。 */
-  body.server-mode #title,body.server-mode #home,body.server-mode #splash{display:none!important}
+  body.server-mode #home,body.server-mode #splash{display:none!important}
+  body.server-mode #title .tver{display:none}
   #serverMode{display:none;position:fixed;top:0;right:0;bottom:0;width:min(520px,46vw);z-index:9999;
     overflow:auto;background:var(--paper);color:var(--ink);border-left:1px solid var(--line);
     box-shadow:-10px 0 30px rgba(20,40,80,.10)}
