@@ -1,0 +1,15 @@
+node_modules/
+.DS_Store
+npm-debug.log*
+
+# 本地 AI 约束文件（含红线语境，永不入库）
+AGENT.md
+
+# 本地工具的工作目录/索引（不入库）
+.workbuddy/
+.copilot-index.md
+# 运行时验证产物（每次运行生成，含合成的指令文件副本）
+verify/sdk-isolation/work/
+verify/smoke-shots/
+__pycache__/
+.video_agent/

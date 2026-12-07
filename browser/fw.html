@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; worker-src 'none'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<!-- connect-src 放行 https: 与本地回环：FW_VOICE BYO-key（嗓子是插件）需直连玩家自配的 OpenAI 兼容端点；其余指令保持最严收口 -->
+<title>Still in Business</title>
+<link rel="stylesheet" href="fw-shell.css">
+</head>
+<body class="nogame">
+<div id="scene"></div>
+<div id="labels"></div>
+<div id="dayov"></div>
+<div id="cele"></div>
+
+<div id="tb">
+  <div class="brand"><b id="cname">—</b><span id="diffTag" class="diff"></span></div>
+  <button class="stat" data-w="finance" title="Open Finance"><i>💵</i><span><span class="lbl" data-fw-label="cash">Cash</span><b data-v="cash"></b><small class="flow" id="flowChip" title="Money in and out per day. Click for details"><em id="flowIn"></em> <em id="flowOut"></em></small></span></button>
+  <button class="stat s-mrr" data-w="finance" title="Monthly recurring revenue"><i>📈</i><span><span class="lbl" data-fw-label="mrr">MRR</span><b data-v="mrr"></b></span></button>
+  <button class="stat" data-w="market" title="Open Marketing & sales"><i>🙂</i><span><span class="lbl" data-fw-label="customers">Customers</span><b data-v="cust"></b></span></button>
+  <button class="stat s-q" data-w="product" title="Open Product"><i>⭐</i><span><span class="lbl" data-fw-label="quality">Quality</span><b data-v="q"></b></span></button>
+  <button class="stat goal" data-w="finance" title="Progress to the $10M goal"><span><span class="lbl" data-fw-label="valuation">Valuation</span><b data-v="val"></b></span><div class="gbar"><i data-bar="goal"></i></div></button>
+  <div class="clock"><b data-v="day"></b><span data-v="clock"></span></div>
+  <div class="speed">
+    <button id="pause" title="Pause (Space)" aria-label="Pause">⏸</button>
+    <button data-s="0.25" title="Very slow (¼×)" aria-label="Very slow">¼</button>
+    <button data-s="0.5" title="Slow (½×)" aria-label="Slow">½</button>
+    <button data-s="1" class="on" title="Normal speed" aria-label="Normal speed">▶</button>
+    <button data-s="2" title="Fast" aria-label="Fast">▶▶</button>
+    <button data-s="4" title="Fastest" aria-label="Fastest">▶▶▶</button>
+    <button id="skipw" title="Skip a week (stops when something needs you)" aria-label="Skip a week">⏭</button>
+  </div>
+  <button class="ddb" id="muteBtn" title="Sound on/off (M)" aria-label="Sound on/off">🔊</button>
+  <div class="dd"><button class="ddb" aria-haspopup="true">👁 <span class="lbl">View</span> ▾</button>
+    <div class="menu" hidden>
+      <div class="mh">Info view</div>
+      <button data-view="normal">🏢 Normal</button>
+      <button data-view="energy">⚡ Energy</button>
+      <button data-view="morale">😊 Morale</button>
+      <button data-view="role">🎽 Roles</button>
+      <hr>
+      <button data-m="names">🏷️ Name tags</button>
+      <button data-m="cam">🎥 Center camera</button>
+      <button data-m="walls">🧱 Interior walls down</button>
+    </div>
+  </div>
+  <div class="dd"><button class="ddb" aria-haspopup="true">☰ <span class="lbl">Menu</span> ▾</button>
+    <div class="menu" hidden>
+      <button data-m="exit">💾 Save &amp; exit to title</button>
+      <!-- .local：本地存档语义的入口与其分隔线，服务端模式（进度在服务端）由 fw-shell.css 整组收起 -->
+      <hr class="local">
+      <button data-m="projects">🗂️ My projects</button>
+      <button data-m="new">➕ New project</button>
+      <!-- [已注释] FW 原生本地排行榜入口；原因：属于 本地榜，后续由 FW 服务端 服务端统一投影 -->
+      <!-- <button data-m="ranking">🏆 Leaderboard</button> -->
+      <hr>
+      <button data-m="layout">🪟 Reset window layout</button>
+      <button data-m="closeall">✕ Close all windows</button>
+      <button data-m="multiwin">🪟 Several windows open</button>
+      <button data-m="settings">⚙️ Settings</button>
+      <button data-m="guide">📖 How to play</button>
+      <!-- [已注释] FW 原生引导教程重播入口；原因：已停用 FW 15 步引导剧情引导，保留 #mentor 外壳 -->
+      <!-- <button data-m="tutorial">🎓 Replay the tutorial</button> -->
+      <hr><div class="mh">Sound</div>
+      <label class="vol"><span>🔊 Effects</span><input type="range" id="volSfx" min="0" max="1" step="0.05" aria-label="Effects volume"></label>
+      <label class="vol"><span>🎵 Music</span><input type="range" id="volMus" min="0" max="1" step="0.05" aria-label="Music volume"></label>
+      <hr><label class="vol"><span>🌐 Language</span><span id="langSlot"></span></label>
+      <hr><div class="mh" data-notr>开源许可 · FW 壳基于 GNU AGPL-3.0（Three.js / Pixelarticons 为 MIT）</div>
+    </div>
+  </div>
+</div>
+<div id="legend" hidden></div>
+<section id="goals" class="side"><header data-fold="goals"><b>🎯 Goals</b><small id="gcount"></small><span>▾</span></header><div class="sb" id="goalsb"></div></section>
+<section id="feed" class="side"><header data-fold="feed"><b>📣 Buzz feed</b><small>what people say</small><span>▾</span></header><div class="sb" id="feedb"></div></section>
+<div id="toasts"></div>
+<aside id="mentor" hidden aria-live="polite"><div class="mav" aria-hidden="true">🧑‍🏫</div><div class="mbody"><div class="mname">Mentor <small id="mstep"></small></div>
+  <p id="mtext" data-notr></p><div id="mtask" hidden></div><div class="mact"><button class="btn sec" id="mskip"></button><button class="btn" id="mnext"></button></div></div></aside>
+<div id="wins"></div>
+<div id="hint">Drag to move · Right-drag to rotate · Scroll to zoom · Click a person</div>
+<div id="buildbar" hidden>
+  <span id="bbtext">🛠️ Build mode</span>
+  <button class="btn sec" id="bbRot">⟳ Rotate<kbd>R</kbd></button>
+  <button class="btn red" id="bbSell">Sell</button>
+  <button class="btn sec" id="bbCancel">✖ Cancel<kbd>Esc</kbd></button>
+  <button class="btn" id="bbDone">✔ Done</button>
+</div>
+<nav id="dock" aria-label="Windows">
+  <button data-w="product"><span>🛠️</span><span class="lbl" data-fw-label="product">Product</span></button>
+  <button data-w="validate"><span>🔬</span><span class="lbl" data-fw-label="validate">Validate</span></button>
+  <button data-w="market"><span>📣</span><span class="lbl" data-fw-label="market">Market</span><i class="badge" data-badge="market" hidden>!</i></button>
+  <button data-w="finance" data-feat="finance"><span>💰</span><span class="lbl" data-fw-label="finance">Finance</span><i class="badge" data-badge="finance" hidden>!</i></button>
+  <div class="sep"></div>
+  <button data-w="team" data-feat="team"><span>👥</span><span class="lbl" data-fw-label="team">Team</span><i class="badge" data-badge="team" hidden>!</i></button>
+  <button data-w="hire"><span>🧑‍💼</span><span class="lbl" data-fw-label="hire">Hiring</span><i class="badge" data-badge="hire" hidden>!</i></button>
+  <button data-w="build" data-feat="build"><span>🏢</span><span class="lbl" data-fw-label="office">Office</span><i class="badge go" data-badge="build" hidden>↑</i></button>
+  <button class="bm" id="buildBtn" data-feat="build"><span>🔨</span><span class="lbl" data-fw-label="build">Build</span></button>
+  <div class="sep"></div>
+  <button data-w="pitch" data-feat="pitch"><span>📄</span><span class="lbl" data-fw-label="pitch">Memo</span></button>
+  <button data-w="log" data-feat="log"><span>📜</span><span class="lbl" data-fw-label="log">Log</span></button>
+</nav>
+<div id="splash" hidden><div class="sky"></div><div class="slogo"><div class="l1"></div><div class="l2"></div><p class="stag" data-fw-label="splash.tag">From a garage to a headquarters downtown.</p><p class="spress">Click anywhere to start</p></div></div>
+<div id="title" hidden><div id="tfade"></div><div id="tcap"></div><div class="tpanel"><p class="tlogo"><span class="l1" data-fw-label="title.line1">Still</span><br><span data-fw-label="title.line2">in Business</span></p><p class="ttag">From a garage to a headquarters downtown.</p>
+  <div class="tbtns" id="tbtns"></div><p class="tver" data-fw-label="title.version">Prototype v19 · progress is saved in this browser</p></div></div>
+<div id="printMemo"></div>
+<div id="guide" hidden><div class="box" role="dialog" aria-modal="true" aria-label="How to play" id="guideb"></div></div>
+<div id="modal" hidden><div class="box" role="dialog" aria-modal="true"><h2 id="mt"></h2><div id="mb"></div><div class="mbtns" id="mbtns"></div></div></div>
+<div id="tset" hidden><div class="box" id="tsetb"></div></div><div id="home"><div class="box" id="homebox"></div></div>
+
+<script defer src="fw-features.js"></script>
+<script defer src="fw-title-slots.js"></script>
+<script defer src="fw-save-port.js"></script>
+<script defer src="fw-three.min.js"></script>
+<script defer src="fw-config.js"></script>
+<script defer src="fw-operating-model.js"></script>
+<script defer src="fw-grid.js"></script>
+<script defer src="fw-state.js"></script>
+<script defer src="fw-economy.js"></script>
+<!-- Step 1 最小 UI 适配层：在 sim/ui 脚本之前加载 FWUI，统一投影 #tb/#goals/#feed/#dock/#wins/#scene 视图状态 -->
+<script defer src="fw-adapter.js"></script>
+<script defer src="fw-server-state.js"></script>
+<script defer src="action-names.js"></script>
+<script defer src="fw-sim-world.js"></script>
+<script defer src="fw-citizens.js"></script>
+<script defer src="fw-windows.js"></script>
+<script defer src="fw-postmortem.js"></script>
+<script defer src="fw-voice.js"></script>
+<script defer src="fw-coroner.js"></script>
+<script defer src="fw-i18n-dict.js"></script>
+<script defer src="fw-i18n.js"></script>
+<script defer src="fw-hud-menus.js"></script>
+<script defer src="fw-scene3d.js"></script>
+<script defer src="fw-scene-market.js"></script>
+<script defer src="fw-sound.js"></script>
+<script defer src="fw-content-mentor.js"></script>
+<script defer src="fw-idea-career.js"></script>
+<script defer src="fw-loop.js"></script>
+</body>
+</html>
